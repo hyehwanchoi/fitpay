@@ -1,0 +1,10 @@
+rootProject.name = 'fitpay'
+
+// 바운디드 컨텍스트별 모듈. settlement는 7주차(W07)에 추가한다.
+include 'common'
+include 'member'
+include 'product'
+include 'order'
+include 'payment'
+include 'wallet'
+include 'app'

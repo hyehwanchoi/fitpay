@@ -1,0 +1,4 @@
+// product 컨텍스트 (간소화: 평평한 패키지). 다른 컨텍스트 모듈을 의존하지 않는다 (common만 허용).
+dependencies {
+    api project(':common')
+}

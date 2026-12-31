@@ -1,0 +1,61 @@
+plugins {
+    alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.spring.dependency.management) apply false
+    alias(libs.plugins.spotless) apply false
+}
+
+// subprojects 블록 안에서 버전 카탈로그를 쓰기 위해 루트에서 한 번 잡아둔다 (Gradle 10 대비).
+def catalog = libs
+
+allprojects {
+    group = 'com.payments'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'com.diffplug.spotless'
+    apply plugin: 'jacoco'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    // 스프링 부트 플러그인을 적용하지 않은 모듈도 부트와 같은 버전 세트(BOM)를 쓰게 한다.
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.boot:spring-boot-dependencies:${catalog.versions.spring.boot.get()}"
+        }
+    }
+
+    dependencies {
+        testImplementation catalog.spring.boot.starter.test
+        testRuntimeOnly catalog.junit.platform.launcher
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs << '-parameters'
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+
+    // 포매터: google-java-format AOSP 스타일(들여쓰기 4칸). `./gradlew spotlessApply`로 정리한다.
+    spotless {
+        java {
+            googleJavaFormat(catalog.versions.google.java.format.get()).aosp()
+            removeUnusedImports()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
+}

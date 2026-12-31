@@ -1,0 +1,36 @@
+// 1~8주차 모놀리스 부트 앱: 모든 컨텍스트 모듈을 한 JVM에서 띄운다.
+apply plugin: 'org.springframework.boot'
+
+dependencies {
+    implementation project(':member')
+    implementation project(':product')
+    implementation project(':order')
+    implementation project(':payment')
+    implementation project(':wallet')
+
+    implementation libs.spring.boot.starter.webmvc
+    implementation libs.spring.boot.starter.actuator
+    implementation libs.spring.boot.starter.data.jpa
+    implementation libs.spring.boot.starter.flyway
+    runtimeOnly libs.flyway.mysql
+    runtimeOnly libs.mysql.connector.j
+
+    testImplementation libs.spring.boot.starter.webmvc.test
+    testImplementation libs.archunit.junit5
+    testImplementation libs.testcontainers.mysql
+}
+
+// DB가 필요한 느린 테스트는 따로 돌린다. build에는 함께 포함된다.
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'integration' }
+}
+
+def integrationTest = tasks.register('integrationTest', Test) {
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'integration' }
+    shouldRunAfter tasks.named('test')
+}
+
+tasks.named('check') { dependsOn integrationTest }
