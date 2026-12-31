@@ -1,4 +1,12 @@
 // payment 컨텍스트 (풀세트: domain/application/adapter). 다른 컨텍스트 모듈을 의존하지 않는다 (common만 허용).
 dependencies {
     api project(':common')
+    implementation libs.spring.boot.starter.jdbc
+    implementation libs.spring.boot.starter.batch.jdbc
+    implementation libs.spring.boot.starter.webmvc
+    implementation libs.spring.boot.starter.validation
+
+    implementation 'io.github.resilience4j:resilience4j-circuitbreaker:2.4.0'
+
+    testImplementation libs.wiremock
 }

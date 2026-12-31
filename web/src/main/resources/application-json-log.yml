@@ -1,0 +1,5 @@
+# 로그를 한 줄에 JSON 하나로 찍는다. 11주차에 Elasticsearch로 보낼 모양이다.
+logging:
+  structured:
+    format:
+      console: ecs

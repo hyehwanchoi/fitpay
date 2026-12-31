@@ -1,0 +1,4 @@
+apiVersion: v2
+name: fitpay
+description: 액센트 북스토어와 핏페이의 모든 서비스
+version: 0.1.0

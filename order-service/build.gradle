@@ -1,0 +1,5 @@
+// order 모듈을 혼자 띄우는 서비스. 규칙은 order 모듈에 있고, 여기에는 바깥과 잇는 코드만 둔다.
+dependencies {
+    implementation project(':order')
+    implementation project(':messaging')
+}

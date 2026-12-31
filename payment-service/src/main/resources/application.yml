@@ -1,0 +1,15 @@
+service:
+  name: payment
+
+server:
+  port: 8084
+
+spring:
+  config:
+    import: classpath:service-common.yml
+
+pg:
+  base-url: ${PG_BASE_URL:https://api.tosspayments.com}
+  secret-key: ${PG_SECRET_KEY:}
+  connect-timeout: 2s
+  read-timeout: 10s

@@ -1,0 +1,9 @@
+service:
+  name: member
+
+server:
+  port: 8081
+
+spring:
+  config:
+    import: classpath:service-common.yml

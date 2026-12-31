@@ -1,0 +1,35 @@
+{{- range $name, $batch := .Values.batches }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $name }}
+spec:
+  schedule: {{ $batch.schedule | quote }}
+  timeZone: Asia/Seoul
+  concurrencyPolicy: Forbid # 앞의 것이 안 끝났으면 새로 시작하지 않는다
+  startingDeadlineSeconds: 3600
+  jobTemplate:
+    spec:
+      backoffLimit: 2 # 실패하면 두 번까지 다시 한다
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: {{ $.Values.image.repository }}/{{ $batch.service }}:{{ $.Values.image.tag }}
+              command: ["sh", "-c"]
+              args:
+                - >-
+                  exec java -jar app.jar
+                  --spring.batch.job.enabled=true
+                  --spring.batch.job.name={{ $batch.job }}
+                  --spring.kafka.listener.auto-startup=false
+                  --scheduling.enabled=false
+                  targetDate=$(date -d "{{ $batch.date }}" +%F),java.time.LocalDate
+              envFrom:
+                - configMapRef: { name: fitpay-config }
+                - secretRef: { name: fitpay-secret }
+              resources:
+                limits: { memory: 512Mi }
+{{- end }}

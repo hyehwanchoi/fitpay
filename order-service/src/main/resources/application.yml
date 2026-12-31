@@ -1,0 +1,9 @@
+service:
+  name: order
+
+server:
+  port: 8083
+
+spring:
+  config:
+    import: classpath:service-common.yml

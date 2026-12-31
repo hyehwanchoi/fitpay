@@ -1,0 +1,68 @@
+# 모든 서비스가 함께 쓰는 설정. 서비스마다 다른 것은 각자의 application.yml에 있다.
+spring:
+  application:
+    name: ${service.name}-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/?connectionTimeZone=Asia/Seoul}
+    username: ${DB_USERNAME:fitpay}
+    password: ${DB_PASSWORD:fitpay}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      timeout: 1s
+  kafka:
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${spring.application.name}
+      auto-offset-reset: earliest
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+      table-prefix: ${service.name}_db.BATCH_
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+service:
+  schemas: ${service.name}
+  common-tables: true
+
+# 다른 서비스의 주소
+services:
+  member: ${MEMBER_URL:http://localhost:8081}
+  product: ${PRODUCT_URL:http://localhost:8082}
+  order: ${ORDER_URL:http://localhost:8083}
+  payment: ${PAYMENT_URL:http://localhost:8084}
+  wallet: ${WALLET_URL:http://localhost:8085}
+
+auth:
+  jwt-secret: ${JWT_SECRET:local-only-secret-key-please-change-32bytes}
+
+idempotency:
+  schema: ${service.name}_db
+
+server:
+  shutdown: graceful # 처리하던 요청은 끝내고 꺼진다
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0 # 공부할 때는 모두 남긴다. 운영에서는 0.1쯤으로 줄인다.
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://localhost:9411}/api/v2/spans
+  endpoints:
+    web:
+      exposure:
+        include: health,info

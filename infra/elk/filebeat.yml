@@ -1,0 +1,15 @@
+filebeat.inputs:
+  - type: filestream
+    id: services
+    paths: [/logs/*.log]
+    parsers:
+      - ndjson:
+          target: "" # JSON 안의 값을 그대로 필드로 쓴다
+          overwrite_keys: true
+          add_error_key: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+
+setup.template.settings:
+  index.number_of_replicas: 0

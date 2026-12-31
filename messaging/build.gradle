@@ -1,0 +1,5 @@
+// 이벤트를 보내고 받는 공통 부분. 카프카를 아는 코드는 여기와 서비스에만 있다.
+dependencies {
+    api project(':web')
+    api libs.spring.boot.starter.kafka
+}

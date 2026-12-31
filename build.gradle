@@ -7,6 +7,9 @@ plugins {
 // subprojects 블록 안에서 버전 카탈로그를 쓰기 위해 루트에서 한 번 잡아둔다 (Gradle 10 대비).
 def catalog = libs
 
+// 이름이 -service로 끝나는 프로젝트는 혼자 뜨는 부트 앱이다.
+def services = { it.name.endsWith('-service') }
+
 allprojects {
     group = 'com.payments'
     version = '0.0.1-SNAPSHOT'
@@ -47,6 +50,17 @@ subprojects {
 
     tasks.named('test') {
         useJUnitPlatform()
+    }
+
+    if (services(project)) {
+        apply plugin: 'org.springframework.boot'
+
+        dependencies {
+            implementation project(':web')
+            runtimeOnly catalog.flyway.mysql
+            runtimeOnly catalog.mysql.connector.j
+            testImplementation project(':test-support')
+        }
     }
 
     // 포매터: google-java-format AOSP 스타일(들여쓰기 4칸). `./gradlew spotlessApply`로 정리한다.

@@ -1,0 +1,11 @@
+// 서비스들이 함께 쓰는 테스트 도구. 배포할 때는 들어가지 않는다.
+dependencies {
+    api project(':common')
+    api libs.spring.boot.starter.test
+    api libs.spring.boot.starter.webmvc.test
+    api libs.spring.boot.starter.security.test
+    api 'org.springframework.boot:spring-boot-micrometer-tracing-test'
+    api libs.testcontainers.mysql
+    api libs.testcontainers.kafka
+    api libs.wiremock
+}

@@ -1,0 +1,9 @@
+service:
+  name: product
+
+server:
+  port: 8082
+
+spring:
+  config:
+    import: classpath:service-common.yml

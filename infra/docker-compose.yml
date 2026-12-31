@@ -16,5 +16,88 @@ services:
       interval: 5s
       retries: 20
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.9.1
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_HEAP_OPTS: -Xmx512m
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # 9092는 내 컴퓨터에서, 19092는 다른 컨테이너에서 부른다.
+      KAFKA_LISTENERS: HOST://:9092,INTERNAL://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,INTERNAL://kafka:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  # 카드사 대신 늘 승인해 주는 가짜 PG
+  fake-pg:
+    image: wiremock/wiremock:3.13.2
+    ports:
+      - "9999:8080"
+    volumes:
+      - ./fake-pg:/home/wiremock/mappings
+
+  zipkin:
+    image: openzipkin/zipkin:3
+    ports:
+      - "9411:9411"
+    environment:
+      JAVA_OPTS: -Xmx256m
+
+  elasticsearch:
+    image: elasticsearch:9.6.0
+    ports:
+      - "9200:9200"
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false" # 내 컴퓨터에서만
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "localhost:9200/_cluster/health"]
+      interval: 5s
+      retries: 30
+    profiles: [elk]
+
+  kibana:
+    image: kibana:9.6.0
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    profiles: [elk]
+
+  filebeat:
+    image: elastic/filebeat:9.6.0
+    user: root
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      - ./elk/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ../build/run:/logs:ro
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    profiles: [elk]
+
+  kafka-ui:
+    image: kafbat/kafka-ui:latest
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
+    profiles: [ui]
+
 volumes:
   mysql-data:

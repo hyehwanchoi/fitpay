@@ -17,6 +17,8 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew build jacocoTestReport
+      - uses: azure/setup-helm@v5
+      - run: helm lint infra/helm/fitpay
       - uses: actions/upload-artifact@v7
         if: always()
         with:

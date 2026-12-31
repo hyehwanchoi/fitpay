@@ -1,0 +1,12 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "POST", "urlPath": "/v1/payments/confirm" },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": { "status": "DONE" } }
+    },
+    {
+      "request": { "method": "POST", "urlPathPattern": "/v1/payments/.*/cancel" },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": { "status": "CANCELED" } }
+    }
+  ]
+}

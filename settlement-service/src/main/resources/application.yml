@@ -1,0 +1,9 @@
+service:
+  name: settlement
+
+server:
+  port: 8086
+
+spring:
+  config:
+    import: classpath:service-common.yml

@@ -1,1 +1,4 @@
-// 공유 커널: Money, 공통 예외, ID 타입만. 스프링 의존을 넣지 않는다. (W01-T03에서 Money를 TDD로 만든다)
+// 공유 커널: Money, 공통 예외, ID 타입만. 스프링 의존을 넣지 않는다.
+dependencies {
+    api libs.slf4j.api
+}

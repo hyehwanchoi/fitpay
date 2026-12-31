@@ -1,0 +1,3 @@
+ALTER TABLE member
+    ADD COLUMN password_hash VARCHAR(100) NOT NULL DEFAULT '' AFTER email,
+    ADD COLUMN role VARCHAR(30) NOT NULL DEFAULT 'BUYER' AFTER password_hash;

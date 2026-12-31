@@ -7,17 +7,21 @@ dependencies {
     implementation project(':order')
     implementation project(':payment')
     implementation project(':wallet')
+    implementation project(':settlement')
 
-    implementation libs.spring.boot.starter.webmvc
-    implementation libs.spring.boot.starter.actuator
+    implementation project(':web')
     implementation libs.spring.boot.starter.data.jpa
-    implementation libs.spring.boot.starter.flyway
+    implementation libs.spring.boot.starter.batch.jdbc
     runtimeOnly libs.flyway.mysql
     runtimeOnly libs.mysql.connector.j
 
     testImplementation libs.spring.boot.starter.webmvc.test
+    testImplementation libs.spring.boot.starter.security.test
     testImplementation libs.archunit.junit5
     testImplementation libs.testcontainers.mysql
+    testImplementation libs.wiremock
+    testImplementation libs.redisson
+    testImplementation libs.spring.boot.starter.data.redis
 }
 
 // DB가 필요한 느린 테스트는 따로 돌린다. build에는 함께 포함된다.
@@ -29,8 +33,21 @@ def integrationTest = tasks.register('integrationTest', Test) {
     group = 'verification'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
-    useJUnitPlatform { includeTags 'integration' }
+    useJUnitPlatform {
+        includeTags 'integration'
+        excludeTags 'heavy'
+    }
     shouldRunAfter tasks.named('test')
+}
+
+// 백만 건짜리 테스트. 메모리를 256MB만 주고 따로 돌린다. build에는 들어가지 않는다.
+tasks.register('heavyTest', Test) {
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'heavy' }
+    maxHeapSize = '256m'
+    testLogging.showStandardStreams = true
 }
 
 tasks.named('check') { dependsOn integrationTest }

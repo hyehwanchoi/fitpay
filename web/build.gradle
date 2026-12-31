@@ -1,0 +1,14 @@
+// 모든 서비스가 함께 쓰는 웹 설정: 보안, 오류 응답, 멱등 처리, 감사 기록, Flyway.
+dependencies {
+    api project(':common')
+    api libs.spring.boot.starter.webmvc
+    api libs.spring.boot.starter.restclient
+    api libs.spring.boot.starter.actuator
+    api libs.spring.boot.starter.jdbc
+    api libs.spring.boot.starter.flyway
+    api libs.spring.boot.starter.aspectj
+    api libs.spring.boot.starter.zipkin
+    api libs.spring.boot.starter.data.redis
+    api libs.spring.boot.starter.security.oauth2.resource.server
+    compileOnly libs.spring.boot.starter.batch.jdbc
+}

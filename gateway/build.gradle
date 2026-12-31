@@ -1,0 +1,17 @@
+// 고객이 들어오는 문 하나. 주소를 보고 알맞은 서비스로 넘긴다.
+apply plugin: 'org.springframework.boot'
+
+dependencyManagement {
+    imports {
+        mavenBom 'org.springframework.cloud:spring-cloud-dependencies:2026.0.1'
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.cloud:spring-cloud-starter-gateway-server-webmvc'
+    implementation libs.spring.boot.starter.actuator
+    testImplementation(project(':test-support')) {
+        // 게이트웨이는 로그인을 직접 확인하지 않는다. 보안 도구가 딸려 와 문을 막지 않게 뺀다.
+        exclude module: 'spring-boot-starter-security-test'
+    }
+}
