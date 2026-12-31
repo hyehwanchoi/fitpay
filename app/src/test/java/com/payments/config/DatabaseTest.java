@@ -21,7 +21,7 @@ class DatabaseTest extends AbstractIntegrationTest {
         var names =
                 jdbc.sql(
                                 "SELECT schema_name FROM information_schema.schemata WHERE"
-                                    + " schema_name LIKE '%\\_db'")
+                                        + " schema_name LIKE '%\\_db'")
                         .query(String.class)
                         .list();
 
